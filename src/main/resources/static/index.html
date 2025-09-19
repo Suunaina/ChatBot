@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI ChatBot</title>
+    <style>
+        body {
+          font-family: Arial, sans-serif;
+          background: #f7f9fc;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          height: 100vh;
+        }
+
+        .chat-container {
+          width: 400px;
+          height: 500px;
+          background: #ffffff;
+          border-radius: 12px;
+          box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
+        }
+
+        .chat-box {
+          flex: 1;
+          padding: 15px;
+          overflow-y: auto;
+          background: #f0f4fa;
+        }
+
+        .message {
+          margin: 8px 0;
+          padding: 10px 14px;
+          border-radius: 18px;
+          max-width: 75%;
+          line-height: 1.4;
+        }
+
+        .user {
+          background: #007bff;
+          color: white;
+          margin-left: auto;
+          border-bottom-right-radius: 4px;
+        }
+
+        .bot {
+          background: #e4e9f2;
+          color: #333;
+          margin-right: auto;
+          border-bottom-left-radius: 4px;
+        }
+
+        .input-container {
+          display: flex;
+          border-top: 1px solid #ddd;
+        }
+
+        input {
+          flex: 1;
+          border: none;
+          padding: 12px;
+          font-size: 14px;
+          outline: none;
+        }
+
+        button {
+          border: none;
+          background: #007bff;
+          color: white;
+          padding: 0 20px;
+          cursor: pointer;
+          transition: background 0.2s;
+        }
+
+        button:hover {
+          background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+<div class="chat-container">
+    <div id="chatBox" class="chat-box"></div>
+    <div class="input-container">
+        <input id="userInput" type="text" placeholder="Type your message...">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+    async function sendMessage() {
+      const input = document.getElementById("userInput");
+      const chatBox = document.getElementById("chatBox");
+      const userMessage = input.value.trim();
+
+      if (userMessage === "") return;
+
+      // Add user message
+      chatBox.innerHTML += `<div class="message user">${userMessage}</div>`;
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      // Call backend API
+      const response = await fetch(`/api/chat?message=${encodeURIComponent(userMessage)}`);
+      const botMessage = await response.text();
+
+      // Add bot reply
+      chatBox.innerHTML += `<div class="message bot">${botMessage}</div>`;
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      input.value = "";
+    }
+
+    // Allow "Enter" key to send
+    document.getElementById("userInput")
+      .addEventListener("keydown", function(e) {
+        if (e.key === "Enter") sendMessage();
+      });
+</script>
+</body>
+</html>
